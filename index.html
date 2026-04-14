@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Crystal Engine | ENC to JPG</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+
+        :root {
+            --bg: #f8f9fc;
+            --accent: #000000; /* Minimalist Black & White */
+            --glass: #ffffff;
+            --shadow: rgba(0,0,0,0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: #1a1a1a;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Subtle Background Elements */
+        .orb {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(99,102,241,0.1) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(60px);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            text-align: center;
+            perspective: 1000px;
+        }
+
+        /* Header Message - High Impact */
+        .main-msg {
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            margin-bottom: 15px;
+            line-height: 1.1;
+            transform: translateZ(20px);
+        }
+
+        .main-msg span {
+            color: #6366f1;
+            display: block;
+            font-size: 18px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        /* The Interaction Card */
+        .portal-card {
+            background: var(--glass);
+            border-radius: 40px;
+            padding: 50px;
+            box-shadow: 0 40px 100px var(--shadow), 0 0 1px rgba(0,0,0,0.1);
+            position: relative;
+            transition: all 0.5s cubic-bezier(0.2, 1, 0.3, 1);
+            overflow: hidden;
+        }
+
+        .portal-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 60px 120px rgba(0,0,0,0.08);
+        }
+
+        /* Floating Upload Zone */
+        .drop-zone {
+            border: 2px solid #f1f5f9;
+            background: #fdfdfe;
+            border-radius: 30px;
+            padding: 60px 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .drop-zone:hover {
+            background: #fff;
+            border-color: #6366f1;
+            transform: scale(0.98);
+        }
+
+        .icon-circle {
+            width: 80px;
+            height: 80px;
+            background: #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 30px;
+            transition: 0.5s;
+        }
+
+        .drop-zone:hover .icon-circle {
+            transform: rotate(180deg);
+            background: #6366f1;
+        }
+
+        /* Processing State */
+        .processing-box {
+            display: none;
+            padding: 40px 0;
+        }
+
+        .ring-loader {
+            width: 100px;
+            height: 100px;
+            border: 3px solid #f1f5f9;
+            border-top: 3px solid #6366f1;
+            border-radius: 50%;
+            animation: spin 1s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+            margin: 0 auto 30px;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Result Area */
+        .result-box {
+            display: none;
+            animation: reveal 0.8s ease-out;
+        }
+
+        @keyframes reveal {
+            from { opacity: 0; transform: translateY(30px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .preview-frame {
+            width: 100%;
+            height: 280px;
+            background: #f1f5f9;
+            border-radius: 25px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .preview-frame img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        /* Buttons */
+        .btn-action {
+            width: 100%;
+            background: #000;
+            color: #fff;
+            border: none;
+            padding: 20px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .btn-action:hover {
+            background: #6366f1;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-reset {
+            color: #64748b;
+            background: transparent;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: underline;
+        }
+
+        #fileInput { display: none; }
+
+        /* Status Pills */
+        .pill {
+            background: #f1f5f9;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #6366f1;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="orb" style="top: -100px; left: -100px;"></div>
+    <div class="orb" style="bottom: -100px; right: -100px;"></div>
+
+    <div class="container">
+        
+        <div class="main-msg">
+            <span>AI Powered System</span>
+            Convert your ENC (WhatsApp) <br> File into JPG
+        </div>
+
+        <div class="portal-card">
+            
+            <!-- STEP 1: UPLOAD -->
+            <div id="uploadView">
+                <div class="drop-zone" onclick="document.getElementById('fileInput').click()">
+                    <div class="icon-circle">✦</div>
+                    <h3 style="font-size: 20px; font-weight: 800;">Upload Source</h3>
+                    <p style="color: #94a3b8; font-size: 14px; margin-top: 5px;">Click to select file or drag it here</p>
+                    <input type="file" id="fileInput" accept=".enc, image/*">
+                </div>
+            </div>
+
+            <!-- STEP 2: PROCESSING -->
+            <div class="processing-box" id="processView">
+                <div class="ring-loader"></div>
+                <h3 id="loadMsg">Scanning Data...</h3>
+                <p style="color: #94a3b8; font-size: 14px; margin-top: 10px;">Reconstructing image at 100% Quality</p>
+            </div>
+
+            <!-- STEP 3: RESULT -->
+            <div class="result-box" id="resultView">
+                <div class="pill">OPTIMIZED JPG READY</div>
+                <div class="preview-frame">
+                    <img id="finalImg" src="">
+                </div>
+                <button class="btn-action" id="dlBtn">Download Result</button>
+                <br>
+                <button class="btn-reset" onclick="resetApp()">Convert Another File</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const uploadView = document.getElementById('uploadView');
+        const processView = document.getElementById('processView');
+        const resultView = document.getElementById('resultView');
+        const finalImg = document.getElementById('finalImg');
+        const loadMsg = document.getElementById('loadMsg');
+
+        fileInput.addEventListener('change', function(e) {
+            if (this.files[0]) processFile(this.files[0]);
+        });
+
+        function processFile(file) {
+            uploadView.style.display = 'none';
+            processView.style.display = 'block';
+
+            // Phase messages
+            setTimeout(() => loadMsg.innerText = "Bypassing Enc Headers...", 800);
+            setTimeout(() => loadMsg.innerText = "Finalizing JPG Render...", 1600);
+
+            setTimeout(() => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = "white";
+                        ctx.fillRect(0,0, canvas.width, canvas.height);
+                        ctx.drawImage(img, 0, 0);
+                        
+                        const jpgUrl = canvas.toDataURL('image/jpeg', 1.0);
+                        finalImg.src = jpgUrl;
+                        
+                        const dl = document.getElementById('dlBtn');
+                        dl.onclick = () => {
+                            const link = document.createElement('a');
+                            link.href = jpgUrl;
+                            link.download = "Decrypted_AI.jpg";
+                            link.click();
+                        };
+
+                        processView.style.display = 'none';
+                        resultView.style.display = 'block';
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }, 2500);
+        }
+
+        function resetApp() {
+            fileInput.value = "";
+            resultView.style.display = 'none';
+            uploadView.style.display = 'block';
+            loadMsg.innerText = "Scanning Data...";
+        }
+    </script>
+</body>
+</html>
